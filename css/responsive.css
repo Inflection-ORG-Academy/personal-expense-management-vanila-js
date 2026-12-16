@@ -1,0 +1,125 @@
+/* ==========================================================================
+   ExpenseFlow Responsive Styles
+   Breakpoints: Laptop (<=1200px), Tablet (<=960px), Mobile (<=640px)
+   ========================================================================== */
+
+@media (max-width: 1200px) {
+  .kpi-grid,
+  .summary-metrics-grid,
+  .report-kpis-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filter-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .header-search-wrap {
+    width: 180px;
+  }
+}
+
+@media (max-width: 960px) {
+  /* Collapse Sidebar into Off-Canvas Drawer */
+  .sidebar {
+    transform: translateX(-100%);
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+    box-shadow: var(--shadow-modal);
+  }
+
+  .sidebar-close-btn,
+  .mobile-menu-btn {
+    display: inline-grid;
+  }
+
+  .main-wrapper {
+    margin-left: 0;
+  }
+
+  .dashboard-charts-grid,
+  .categories-columns,
+  .report-highlights-grid,
+  .settings-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .header-date {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .top-header {
+    padding: var(--space-3) var(--space-4);
+    flex-wrap: wrap;
+  }
+
+  .header-left {
+    flex: 1 1 auto;
+  }
+
+  .header-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .header-search-wrap {
+    flex: 1;
+    width: auto;
+  }
+
+  .main-content {
+    padding: var(--space-4);
+  }
+
+  .kpi-grid,
+  .summary-metrics-grid,
+  .report-kpis-grid,
+  .filter-grid,
+  .form-row-2 {
+    grid-template-columns: 1fr;
+  }
+
+  /* Switch Transactions Table to Mobile Cards */
+  .table-wrap {
+    display: none;
+  }
+
+  .mobile-txn-cards {
+    display: flex;
+  }
+
+  /* Comfortable Touch Targets on Mobile */
+  .btn {
+    min-height: 40px;
+  }
+
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+  }
+
+  .modal-overlay {
+    padding: var(--space-3);
+    align-items: flex-end;
+  }
+
+  .modal {
+    max-height: 92vh;
+    border-radius: var(--radius-lg) var(--radius-lg) var(--radius-md) var(--radius-md);
+  }
+
+  .toast-container {
+    right: var(--space-4);
+    left: var(--space-4);
+    width: auto;
+    max-width: none;
+  }
+
+  .page-description {
+    display: none;
+  }
+}
