@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ExpenseFlow — 2.5 Hour Live PBL Workshop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Built-in CSS: Ready out of the box so the live session stays 100% focused on JavaScript -->
+  <style>
+    :root {
+      --bg-app: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-hover: #f8fafc;
+      --bg-active: #eef2ff;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --text-inverse: #ffffff;
+      --border-color: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: rgba(79, 70, 229, 0.1);
+      --income: #059669;
+      --income-soft: rgba(16, 185, 129, 0.12);
+      --expense: #e11d48;
+      --expense-soft: rgba(225, 29, 72, 0.1);
+      --warning: #d97706;
+      --warning-soft: rgba(217, 119, 6, 0.12);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --info: #2563eb;
+      --info-soft: rgba(37, 99, 235, 0.1);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --shadow-modal: 0 20px 44px rgba(15, 23, 42, 0.18);
+      --sidebar-width: 236px;
+      --header-height: 66px;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #0b0f17;
+      --bg-surface: #111827;
+      --bg-subtle: #1e293b;
+      --bg-hover: #172033;
+      --bg-active: rgba(99, 102, 241, 0.16);
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-color: #1f2937;
+      --border-strong: #334155;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-soft: rgba(99, 102, 241, 0.18);
+      --income: #34d399;
+      --income-soft: rgba(52, 211, 153, 0.14);
+      --expense: #fb7185;
+      --expense-soft: rgba(251, 113, 133, 0.14);
+      --warning: #fbbf24;
+      --warning-soft: rgba(251, 191, 36, 0.14);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.15);
+      --info: #60a5fa;
+      --info-soft: rgba(96, 165, 250, 0.14);
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
+      --shadow-modal: 0 24px 52px rgba(0, 0, 0, 0.65);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text-primary);
+      background: var(--bg-app);
+      overflow-x: hidden;
+    }
+    h1, h2, h3, p, ul { margin: 0; }
+    ul { padding: 0; list-style: none; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); border: 0;
+    }
+    .text-income { color: var(--income) !important; }
+    .text-expense { color: var(--expense) !important; }
+    .text-right { text-align: right; }
+
+    /* Shell & Sidebar */
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      position: fixed; top: 0; left: 0; bottom: 0; width: var(--sidebar-width);
+      background: var(--bg-surface); border-right: 1px solid var(--border-color);
+      display: flex; flex-direction: column; z-index: 40;
+      transition: transform 200ms ease;
+    }
+    .sidebar-header {
+      height: var(--header-height); padding: 0 18px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+    .brand-mark {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: var(--accent); color: var(--text-inverse);
+      display: grid; place-items: center; font-weight: 700;
+    }
+    .sidebar-nav { flex: 1; padding: 16px 12px; display: flex; flex-direction: column; gap: 4px; }
+    .nav-item {
+      width: 100%; display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border: none; border-radius: var(--radius-sm);
+      background: transparent; color: var(--text-secondary); font-weight: 500; text-align: left;
+    }
+    .nav-item:hover { background: var(--bg-subtle); color: var(--text-primary); }
+    .nav-item.active { background: var(--bg-active); color: var(--accent); font-weight: 600; }
+    .sidebar-footer { padding: 12px; border-top: 1px solid var(--border-color); font-size: 12px; color: var(--text-muted); }
+    .sidebar-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+      z-index: 35; opacity: 0; pointer-events: none; transition: opacity 200ms ease;
+    }
+    .sidebar-backdrop.visible { opacity: 1; pointer-events: auto; }
+    .mobile-only { display: none; }
+
+    /* Main & Header */
+    .main-wrapper { flex: 1; margin-left: var(--sidebar-width); min-width: 0; display: flex; flex-direction: column; }
+    .top-header {
+      position: sticky; top: 0; z-index: 20; min-height: var(--header-height);
+      padding: 12px 24px; background: var(--bg-surface); border-bottom: 1px solid var(--border-color);
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .header-left { display: flex; align-items: center; gap: 12px; }
+    .page-title { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+    .page-subtitle { font-size: 12px; color: var(--text-muted); }
+    .header-right { display: flex; align-items: center; gap: 10px; }
+    .header-search {
+      width: 210px; height: 36px; padding: 0 12px;
+      border: 1px solid var(--border-color); border-radius: var(--radius-sm);
+      background: var(--bg-app); font-size: 13px;
+    }
+    .header-date {
+      font-size: 12px; color: var(--text-secondary); padding: 6px 10px;
+      background: var(--bg-subtle); border-radius: var(--radius-sm); white-space: nowrap;
+    }
+
+    /* Views & Grids */
+    .main-content { width: 100%; max-width: 1200px; margin: 0 auto; padding: 24px; }
+    .view-section { display: none; flex-direction: column; gap: 18px; }
+    .view-section.active { display: flex; }
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .toolbar-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    .charts-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; }
+    .summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .filter-grid { display: grid; grid-template-columns: 1.4fr repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .budgets-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
+
+    /* Cards */
+    .card {
+      background: var(--bg-surface); border: 1px solid var(--border-color);
+      border-radius: var(--radius-md); padding: 18px; box-shadow: var(--shadow-xs);
+    }
+    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .card-title { font-size: 15px; font-weight: 600; }
+    .card-subtitle { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    .kpi-card { display: flex; flex-direction: column; gap: 6px; }
+    .kpi-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+    .kpi-value { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .kpi-meta { font-size: 12px; color: var(--text-muted); }
+
+    .summary-tile {
+      padding: 12px 14px; background: var(--bg-app);
+      border: 1px solid var(--border-color); border-radius: var(--radius-sm);
+    }
+    .summary-tile-label { display: block; font-size: 12px; color: var(--text-muted); }
+    .summary-tile-value { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    /* Buttons & Badges */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      height: 36px; padding: 0 14px; border-radius: var(--radius-sm);
+      border: 1px solid transparent; font-size: 13px; font-weight: 500; white-space: nowrap;
+    }
+    .btn-sm { height: 32px; padding: 0 11px; font-size: 12px; }
+    .btn-primary { background: var(--accent); color: var(--text-inverse); }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: var(--bg-surface); border-color: var(--border-color); }
+    .btn-secondary:hover { background: var(--bg-subtle); }
+    .btn-ghost { background: transparent; color: var(--text-secondary); }
+    .btn-ghost:hover { background: var(--bg-subtle); color: var(--text-primary); }
+    .btn-danger { background: var(--danger); color: var(--text-inverse); }
+    .btn-danger-outline { background: transparent; border-color: var(--border-color); color: var(--danger); }
+    .btn-danger-outline:hover { background: var(--danger-soft); border-color: var(--danger); }
+    .icon-btn {
+      width: 32px; height: 32px; border: none; border-radius: var(--radius-sm);
+      background: transparent; color: var(--text-secondary); display: inline-grid; place-items: center;
+    }
+    .icon-btn:hover { background: var(--bg-subtle); color: var(--text-primary); }
+    .icon-btn.danger:hover { background: var(--danger-soft); color: var(--danger); }
+
+    .badge {
+      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .badge-income { background: var(--income-soft); color: var(--income); }
+    .badge-expense { background: var(--expense-soft); color: var(--expense); }
+    .badge-neutral { background: var(--bg-subtle); color: var(--text-secondary); }
+    .badge-info { background: var(--info-soft); color: var(--info); }
+    .badge-warning { background: var(--warning-soft); color: var(--warning); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); }
+    .badge-sample { background: var(--accent-soft); color: var(--accent); font-size: 10px; }
+
+    /* Forms */
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+    .form-input, .form-select, .form-textarea {
+      width: 100%; padding: 8px 10px; border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm); background: var(--bg-surface); font-size: 13px;
+    }
+    .form-input, .form-select { height: 36px; }
+    .form-row-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .field-error { font-size: 11px; color: var(--danger); min-height: 14px; }
+    .is-invalid { border-color: var(--danger) !important; }
+
+    .segmented {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+      padding: 4px; background: var(--bg-subtle); border-radius: var(--radius-sm);
+    }
+    .segmented label { cursor: pointer; }
+    .segmented input { position: absolute; opacity: 0; pointer-events: none; }
+    .segmented span {
+      display: grid; place-items: center; height: 30px; border-radius: 4px;
+      font-size: 13px; font-weight: 500; color: var(--text-secondary);
+    }
+    .segmented input:checked + span {
+      background: var(--bg-surface); color: var(--text-primary); font-weight: 600; box-shadow: var(--shadow-xs);
+    }
+
+    /* Tables & Mobile Cards */
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th {
+      padding: 10px 12px; font-size: 11px; font-weight: 600; text-transform: uppercase;
+      color: var(--text-muted); border-bottom: 1px solid var(--border-color);
+    }
+    td { padding: 11px 12px; border-bottom: 1px solid var(--border-color); font-size: 13px; vertical-align: middle; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--bg-hover); }
+    .txn-title { font-weight: 600; }
+    .txn-desc { font-size: 12px; color: var(--text-muted); }
+    .row-actions { display: flex; justify-content: flex-end; gap: 4px; }
+    .mobile-cards { display: none; flex-direction: column; gap: 10px; }
+    .mobile-card {
+      padding: 12px; border: 1px solid var(--border-color); border-radius: var(--radius-sm);
+      background: var(--bg-app); display: flex; flex-direction: column; gap: 8px;
+    }
+    .mobile-card-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+    /* Charts & Progress */
+    .bar-chart { display: grid; grid-template-columns: repeat(auto-fit, minmax(46px, 1fr)); gap: 10px; height: 190px; align-items: end; padding-top: 12px; }
+    .bar-group { display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; }
+    .bar-cols { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 4px; border-bottom: 1px solid var(--border-color); padding-bottom: 2px; }
+    .bar { width: 14px; min-height: 2px; border-radius: 4px 4px 0 0; }
+    .bar-inc { background: var(--income); }
+    .bar-exp { background: var(--expense); }
+    .bar-label { font-size: 11px; color: var(--text-muted); }
+
+    .cat-bars { display: flex; flex-direction: column; gap: 12px; }
+    .cat-bar-top { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+    .progress-track { width: 100%; height: 8px; border-radius: 999px; background: var(--bg-subtle); overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 999px; background: var(--accent); transition: width 200ms ease; }
+    .progress-fill.income { background: var(--income); }
+    .progress-fill.expense { background: var(--expense); }
+    .progress-fill.warning { background: var(--warning); }
+    .progress-fill.danger { background: var(--danger); }
+
+    /* Budgets & Settings */
+    .budget-card {
+      padding: 14px; border: 1px solid var(--border-color); border-radius: var(--radius-md);
+      background: var(--bg-app); display: flex; flex-direction: column; gap: 10px;
+    }
+    .budget-card.warning { border-color: var(--warning); }
+    .budget-card.exceeded { border-color: var(--danger); }
+    .budget-alert { padding: 6px 10px; border-radius: var(--radius-sm); font-size: 11px; font-weight: 600; }
+    .budget-alert.warning { background: var(--warning-soft); color: var(--warning); }
+    .budget-alert.danger { background: var(--danger-soft); color: var(--danger); }
+    .setting-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-app);
+    }
+
+    /* Empty State, Modals, Toasts */
+    .empty-state { padding: 36px 16px; text-align: center; color: var(--text-muted); font-size: 13px; }
+    .empty-state strong { display: block; color: var(--text-primary); margin-bottom: 4px; font-size: 14px; }
+
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 60; background: rgba(15, 23, 42, 0.52);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-overlay[hidden] { display: none; }
+    .modal {
+      width: 100%; max-width: 480px; max-height: 92vh; overflow-y: auto;
+      background: var(--bg-surface); border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg); box-shadow: var(--shadow-modal);
+    }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--border-color); }
+    .modal-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; padding-top: 6px; }
+
+    .toast-container {
+      position: fixed; bottom: 18px; right: 18px; z-index: 80;
+      display: flex; flex-direction: column; gap: 8px; max-width: 340px;
+    }
+    .toast {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px 14px; border-radius: var(--radius-md); background: var(--bg-surface);
+      border: 1px solid var(--border-color); border-left: 4px solid var(--accent);
+      box-shadow: var(--shadow-md); font-size: 13px;
+    }
+    .toast.success { border-left-color: var(--income); }
+    .toast.error { border-left-color: var(--danger); }
+    .toast.warning { border-left-color: var(--warning); }
+
+    @media (max-width: 1100px) {
+      .kpi-grid, .summary-grid { grid-template-columns: repeat(2, 1fr); }
+      .filter-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 900px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); box-shadow: var(--shadow-modal); }
+      .mobile-only { display: inline-grid; }
+      .main-wrapper { margin-left: 0; }
+      .charts-grid, .settings-grid { grid-template-columns: 1fr; }
+      .header-date { display: none; }
+    }
+    @media (max-width: 640px) {
+      .top-header { flex-wrap: wrap; padding: 12px 16px; }
+      .header-right { width: 100%; justify-content: space-between; }
+      .header-search { flex: 1; width: auto; }
+      .main-content { padding: 16px; }
+      .kpi-grid, .summary-grid, .filter-grid, .form-row-2 { grid-template-columns: 1fr; }
+      .table-wrap { display: none; }
+      .mobile-cards { display: flex; }
+    }
+  </style>
+</head>
+<body>
+  <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Main Navigation">
+      <div class="sidebar-header">
+        <div class="brand">
+          <span class="brand-mark">₹</span>
+          <span>ExpenseFlow</span>
+        </div>
+        <button id="sidebar-close-btn" class="icon-btn mobile-only" type="button" aria-label="Close menu">✕</button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button type="button" class="nav-item active" data-view="overview">Overview</button>
+        <button type="button" class="nav-item" data-view="transactions">Transactions</button>
+        <button type="button" class="nav-item" data-view="budgets">Budgets</button>
+        <button type="button" class="nav-item" data-view="settings">Settings</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <strong>Live PBL Edition</strong><br />
+        Pure Vanilla JS + Local Storage
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-wrapper">
+      <header class="top-header">
+        <div class="header-left">
+          <button id="mobile-menu-btn" class="icon-btn mobile-only" type="button" aria-label="Open menu">☰</button>
+          <div>
+            <h1 id="page-title" class="page-title">Overview</h1>
+            <p id="page-subtitle" class="page-subtitle">Cash flow summary and recent activity</p>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <input id="global-search-input" class="header-search" type="search" placeholder="Search transactions..." />
+          <span id="header-date" class="header-date"></span>
+          <button id="open-add-txn-btn" class="btn btn-primary" type="button">+ Add Transaction</button>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <!-- VIEW 1: OVERVIEW -->
+        <section id="view-overview" class="view-section active">
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <span id="sample-badge" class="badge badge-sample hidden">Includes Sample Data</span>
+              <span id="overview-period-text" class="card-subtitle">Selected period summary</span>
+            </div>
+            <div class="toolbar-group">
+              <select id="overview-month-select" class="form-select" style="width: auto; min-width: 160px;"></select>
+              <button id="load-sample-btn" class="btn btn-secondary btn-sm" type="button">Load Sample Data</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <article class="card kpi-card">
+              <span class="kpi-label">Total Balance</span>
+              <div id="kpi-balance" class="kpi-value">₹0.00</div>
+              <span id="kpi-balance-meta" class="kpi-meta">Net cash flow</span>
+            </article>
+            <article class="card kpi-card">
+              <span class="kpi-label">Total Income</span>
+              <div id="kpi-income" class="kpi-value text-income">₹0.00</div>
+              <span id="kpi-income-meta" class="kpi-meta">0 entries</span>
+            </article>
+            <article class="card kpi-card">
+              <span class="kpi-label">Total Expenses</span>
+              <div id="kpi-expenses" class="kpi-value text-expense">₹0.00</div>
+              <span id="kpi-expenses-meta" class="kpi-meta">0 entries</span>
+            </article>
+            <article class="card kpi-card">
+              <span class="kpi-label">Total Transactions</span>
+              <div id="kpi-count" class="kpi-value">0</div>
+              <span class="kpi-meta">Recorded entries</span>
+            </article>
+          </div>
+
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Financial Summary</h2>
+                <p class="card-subtitle">Dynamic totals and savings rate</p>
+              </div>
+            </div>
+            <div class="summary-grid">
+              <div class="summary-tile">
+                <span class="summary-tile-label">Income</span>
+                <span id="summary-income" class="summary-tile-value text-income">₹0.00</span>
+              </div>
+              <div class="summary-tile">
+                <span class="summary-tile-label">Expenses</span>
+                <span id="summary-expenses" class="summary-tile-value text-expense">₹0.00</span>
+              </div>
+              <div class="summary-tile">
+                <span class="summary-tile-label">Net Balance</span>
+                <span id="summary-net" class="summary-tile-value">₹0.00</span>
+              </div>
+              <div class="summary-tile">
+                <span class="summary-tile-label">Savings Rate</span>
+                <span id="summary-savings-rate" class="summary-tile-value">—</span>
+              </div>
+            </div>
+          </section>
+
+          <div class="charts-grid">
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Monthly Overview</h2>
+                  <p class="card-subtitle">Income vs. expenses across months</p>
+                </div>
+              </div>
+              <div id="monthly-chart-container"></div>
+            </section>
+
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Expense by Category</h2>
+                  <p class="card-subtitle">Category share for selected period</p>
+                </div>
+              </div>
+              <div id="category-chart-container" class="cat-bars"></div>
+            </section>
+          </div>
+
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Recent Transactions</h2>
+                <p class="card-subtitle">Latest 5 recorded entries</p>
+              </div>
+              <button id="view-all-btn" class="btn btn-ghost btn-sm" type="button">View All →</button>
+            </div>
+            <div id="recent-txns-container"></div>
+          </section>
+        </section>
+
+        <!-- VIEW 2: TRANSACTIONS -->
+        <section id="view-transactions" class="view-section">
+          <div class="card" style="display:flex; flex-direction:column; gap:14px;">
+            <div class="filter-grid">
+              <div class="form-group">
+                <label class="form-label" for="txn-search-input">Search</label>
+                <input id="txn-search-input" class="form-input" type="search" placeholder="Title, category, notes..." />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="txn-type-filter">Type</label>
+                <select id="txn-type-filter" class="form-select">
+                  <option value="all">All</option>
+                  <option value="income">Income Only</option>
+                  <option value="expense">Expenses Only</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="txn-category-filter">Category</label>
+                <select id="txn-category-filter" class="form-select">
+                  <option value="all">All Categories</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="txn-period-filter">Period</label>
+                <select id="txn-period-filter" class="form-select">
+                  <option value="all">All Time</option>
+                  <option value="current_month">Current Month</option>
+                  <option value="previous_month">Previous Month</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="txn-sort-select">Sort By</label>
+                <select id="txn-sort-select" class="form-select">
+                  <option value="newest">Newest First</option>
+                  <option value="oldest">Oldest First</option>
+                  <option value="highest">Highest Amount</option>
+                  <option value="lowest">Lowest Amount</option>
+                  <option value="alpha">Title (A–Z)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="toolbar">
+              <span id="txn-count-label" class="card-subtitle">0 records</span>
+              <div class="toolbar-group">
+                <button id="reset-filters-btn" class="btn btn-ghost btn-sm" type="button">Reset</button>
+                <button id="export-csv-btn" class="btn btn-secondary btn-sm" type="button">Export CSV</button>
+                <button id="clear-all-txns-btn" class="btn btn-danger-outline btn-sm" type="button">Clear All</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div id="all-txns-container"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: BUDGETS -->
+        <section id="view-budgets" class="view-section">
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <input id="budget-month-input" class="form-input" type="month" style="width:auto;" />
+              <span class="card-subtitle">Alerts trigger at 80% and 100%</span>
+            </div>
+            <button id="open-add-budget-btn" class="btn btn-primary btn-sm" type="button">+ Set Budget</button>
+          </div>
+
+          <div id="budgets-list-container" class="budgets-grid"></div>
+        </section>
+
+        <!-- VIEW 4: SETTINGS -->
+        <section id="view-settings" class="view-section">
+          <div class="settings-grid">
+            <section class="card" style="display:flex; flex-direction:column; gap:14px;">
+              <div>
+                <h2 class="card-title">Appearance &amp; Currency</h2>
+                <p class="card-subtitle">Saved automatically to Local Storage</p>
+              </div>
+
+              <div class="setting-row">
+                <div>
+                  <strong>Color Theme</strong>
+                  <div class="card-subtitle">Switch Light / Dark mode</div>
+                </div>
+                <button id="theme-toggle-btn" class="btn btn-secondary btn-sm" type="button">Toggle Theme</button>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="setting-currency">Currency</label>
+                <select id="setting-currency" class="form-select">
+                  <option value="INR">INR (₹)</option>
+                  <option value="USD">USD ($)</option>
+                  <option value="EUR">EUR (€)</option>
+                </select>
+              </div>
+            </section>
+
+            <section class="card" style="display:flex; flex-direction:column; gap:12px;">
+              <div>
+                <h2 class="card-title">Data Management</h2>
+                <p class="card-subtitle">Sample dataset, backups, and reset</p>
+              </div>
+              <button id="settings-sample-btn" class="btn btn-secondary" type="button">Load Sample Data</button>
+              <button id="settings-clear-sample-btn" class="btn btn-ghost" type="button">Remove Sample Data Only</button>
+              <button id="settings-csv-btn" class="btn btn-secondary" type="button">Export Transactions CSV</button>
+              <button id="settings-json-export-btn" class="btn btn-secondary" type="button">Export JSON Backup</button>
+              <button id="settings-reset-btn" class="btn btn-danger" type="button">Clear All Application Data</button>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT TRANSACTION -->
+  <div id="txn-modal" class="modal-overlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="txn-modal-title">
+      <div class="modal-header">
+        <h2 id="txn-modal-title" class="card-title">Add Transaction</h2>
+        <button class="icon-btn" type="button" data-close-modal="txn-modal">✕</button>
+      </div>
+      <form id="txn-form" class="modal-body" novalidate>
+        <input id="txn-id" type="hidden" />
+        <div class="form-group">
+          <span class="form-label">Type</span>
+          <div class="segmented">
+            <label><input type="radio" name="txn-type" value="expense" checked /><span>Expense</span></label>
+            <label><input type="radio" name="txn-type" value="income" /><span>Income</span></label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="txn-title">Title *</label>
+          <input id="txn-title" class="form-input" type="text" placeholder="e.g. Grocery Run" required />
+          <span id="err-txn-title" class="field-error"></span>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="txn-amount">Amount *</label>
+            <input id="txn-amount" class="form-input" type="number" step="0.01" min="0.01" placeholder="0.00" required />
+            <span id="err-txn-amount" class="field-error"></span>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="txn-date">Date *</label>
+            <input id="txn-date" class="form-input" type="date" required />
+            <span id="err-txn-date" class="field-error"></span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="txn-category">Category *</label>
+          <select id="txn-category" class="form-select" required></select>
+          <span id="err-txn-category" class="field-error"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="txn-description">Description</label>
+          <textarea id="txn-description" class="form-textarea" rows="2" placeholder="Optional notes..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" type="button" data-close-modal="txn-modal">Cancel</button>
+          <button id="txn-submit-btn" class="btn btn-primary" type="submit">Save Transaction</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: SET BUDGET -->
+  <div id="budget-modal" class="modal-overlay" hidden>
+    <div class="modal" style="max-width:400px;" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h2 class="card-title">Set Monthly Budget</h2>
+        <button class="icon-btn" type="button" data-close-modal="budget-modal">✕</button>
+      </div>
+      <form id="budget-form" class="modal-body" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="budget-category">Category</label>
+          <select id="budget-category" class="form-select"></select>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="budget-amount">Limit *</label>
+            <input id="budget-amount" class="form-input" type="number" min="1" step="0.01" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="budget-month">Month *</label>
+            <input id="budget-month" class="form-input" type="month" required />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" type="button" data-close-modal="budget-modal">Cancel</button>
+          <button class="btn btn-primary" type="submit">Save Budget</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRMATION -->
+  <div id="confirm-modal" class="modal-overlay" hidden>
+    <div class="modal" style="max-width:380px;" role="alertdialog" aria-modal="true">
+      <div class="modal-header">
+        <h2 id="confirm-title" class="card-title">Confirm Action</h2>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message" class="card-subtitle" style="font-size:13px;"></p>
+        <div class="modal-footer">
+          <button id="confirm-cancel-btn" class="btn btn-ghost" type="button">Cancel</button>
+          <button id="confirm-ok-btn" class="btn btn-danger" type="button">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST STACK -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Single JS File for the 2.5 Hour Live Coding Session -->
+  <script src="app.js" defer></script>
+</body>
+</html>
